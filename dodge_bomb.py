@@ -101,7 +101,7 @@ def main():
     #追加機能2
     bb_imgs, bb_accs = init_bb_imgs()
     bb_rct = bb_imgs[0].get_rect() 
-    bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
+    bb_rct.center = random.randint(50, WIDTH-50), random.randint(50, HEIGHT-50)
     vx = +5
     vy = +5
     #追加機能5
@@ -133,8 +133,7 @@ def main():
         
         kk_rct.move_ip(sum_mv)  
         if check_bound(kk_rct) != (True, True):
-            kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) 
-            
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])     
         screen.blit(kk_img, kk_rct)
         bb_img = bb_imgs[min(tmr//500, 9)]
         #追加機能2
