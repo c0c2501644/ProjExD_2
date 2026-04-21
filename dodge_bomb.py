@@ -30,7 +30,7 @@ def check_bound(obj_rct):
 
 def game_over(screen):
     """
-    【追加機能1】ゲームオーバー時に、半透明の黒い画面と文字、泣くこうかとんを表示する関数
+    追加機能1
     """
     bg_img = pg.Surface((WIDTH, HEIGHT))
     bg_img.set_alpha(230) 
@@ -57,7 +57,7 @@ def game_over(screen):
 
 def init_bb_imgs():
     """
-    【追加機能2】サイズの異なる爆弾のリストと、加速度のリストを返す関数
+    追加機能2
     """
     bb_imgs = []
     bb_accs = [a for a in range(1, 11)] 
@@ -67,6 +67,25 @@ def init_bb_imgs():
         pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
         bb_imgs.append(bb_img)
     return bb_imgs, bb_accs
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    追加機能3
+    """
+    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_img_f = pg.transform.flip(kk_img, True, False) 
+
+    kk_dict = {
+        (0, 0): kk_img,
+        (-5, 0): kk_img, 
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 1.0), 
+        (-5, +5): pg.transform.rotozoom(kk_img, 45, 1.0), 
+        (+5, 0): kk_img_f, 
+        (+5, -5): pg.transform.rotozoom(kk_img_f, 45, 1.0), 
+        (+5, +5): pg.transform.rotozoom(kk_img_f, -45, 1.0),  
+        (0, -5): pg.transform.rotozoom(kk_img_f, 90, 1.0), 
+        (0, +5): pg.transform.rotozoom(kk_img_f, -90, 1.0), 
+    }
+    return kk_dict
 
 
 def main():
@@ -74,6 +93,8 @@ def main():
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()
+    kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
 
@@ -93,7 +114,7 @@ def main():
             
         #追加機能1:衝突判定とゲームオーバー処理
         if kk_rct.colliderect(bb_rct):
-            
+            game_over(screen)
             return
             
         screen.blit(bg_img, [0, 0]) 
@@ -104,6 +125,7 @@ def main():
             if key_lst[k]:
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
+        kk_img = kk_imgs[tuple(sum_mv)]
         
         kk_rct.move_ip(sum_mv)  
         if check_bound(kk_rct) != (True, True):
@@ -112,12 +134,12 @@ def main():
         screen.blit(kk_img, kk_rct)
 
         #追加機能2:時間経過に応じた爆弾の拡大と加速
-        idx = min(tmr // 500, 9) 
-        bb_img = bb_imgs[idx]
-        bb_rct.width, bb_rct.height = bb_img.get_width(), bb_img.get_height() 
+        avx = vx * bb_accs[min(tmr//500, 9)]
+        avy = vy * bb_accs[min(tmr//500, 9)]
+        bb_img = bb_imgs[min(tmr//500, 9)]
         
-        avx = vx * bb_accs[idx] 
-        avy = vy * bb_accs[idx]
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
 
         bb_rct.move_ip(avx, avy) 
         yoko, tate = check_bound(bb_rct)
