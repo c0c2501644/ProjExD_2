@@ -98,12 +98,17 @@ def main():
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
 
-    #追加機能2:爆弾リストと加速度リストを取得して初期設定
+    #追加機能2
     bb_imgs, bb_accs = init_bb_imgs()
     bb_rct = bb_imgs[0].get_rect() 
     bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
     vx = +5
     vy = +5
+    #追加機能5
+    bb_rct2 = bb_imgs[0].get_rect() 
+    bb_rct2.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
+    vx2 = -5
+    vy2 = +5
 
     clock = pg.time.Clock()
     tmr = 0
@@ -112,13 +117,12 @@ def main():
             if event.type == pg.QUIT: 
                 return
             
-        #追加機能1:衝突判定とゲームオーバー処理
-        if kk_rct.colliderect(bb_rct):
+        #追加機能1
+        if kk_rct.colliderect(bb_rct) or  kk_rct.colliderect(bb_rct2):
             game_over(screen)
             return
             
         screen.blit(bg_img, [0, 0]) 
-
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
         for k, mv in DELTA.items():
@@ -132,23 +136,32 @@ def main():
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) 
             
         screen.blit(kk_img, kk_rct)
-
-        #追加機能2:時間経過に応じた爆弾の拡大と加速
+        bb_img = bb_imgs[min(tmr//500, 9)]
+        #追加機能2
         avx = vx * bb_accs[min(tmr//500, 9)]
         avy = vy * bb_accs[min(tmr//500, 9)]
-        bb_img = bb_imgs[min(tmr//500, 9)]
-        
         bb_rct.width = bb_img.get_rect().width
         bb_rct.height = bb_img.get_rect().height
-
         bb_rct.move_ip(avx, avy) 
         yoko, tate = check_bound(bb_rct)
         if not yoko: 
             vx *= -1 
         if not tate:
             vy *= -1 
-            
         screen.blit(bb_img, bb_rct)
+        
+        #追加機能5
+        avx2 = vx2 * bb_accs[min(tmr//500, 9)]
+        avy2 = vy2 * bb_accs[min(tmr//500, 9)]
+        bb_rct2.width = bb_img.get_rect().width
+        bb_rct2.height = bb_img.get_rect().height
+        bb_rct2.move_ip(avx2, avy2) 
+        yoko2, tate2 = check_bound(bb_rct2)
+        if not yoko2: 
+            vx2 *= -1 
+        if not tate2:
+            vy2 *= -1 
+        screen.blit(bb_img, bb_rct2)
         
         pg.display.update()
         tmr += 1
