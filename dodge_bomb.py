@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 import random
 import pygame as pg
 
@@ -24,6 +25,32 @@ def check_bound(obj_rct):
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom: # 縦方向判定
         tate = False
     return yoko, tate
+def game_over(screen):
+    """
+    【追加機能1】ゲームオーバー時に、半透明の黒い画面と文字、泣くこうかとんを表示する関数
+    """
+    bg_img = pg.Surface((WIDTH, HEIGHT))
+    bg_img.set_alpha(233) # 透明度（0〜255）
+    bg_img.fill((0, 0, 0))
+    screen.blit(bg_img, [0, 0])
+
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect()
+    txt_rct.center = WIDTH // 2, HEIGHT // 2
+
+    cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    cry_rct1 = cry_img.get_rect()
+    cry_rct1.center = WIDTH // 2 - 200, HEIGHT // 2 # 文字の左
+    cry_rct2 = cry_img.get_rect()
+    cry_rct2.center = WIDTH // 2 + 200, HEIGHT // 2 # 文字の右
+
+    screen.blit(txt, txt_rct)
+    screen.blit(cry_img, cry_rct1)
+    screen.blit(cry_img, cry_rct2)
+
+    pg.display.update() # 画面を更新
+    time.sleep(5) # 5秒間ストップさせる
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -47,8 +74,9 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
+            
         if kk_rct.colliderect(bb_rct):
-            print("ゲームオーバー")
+            game_over(screen)
             return
         screen.blit(bg_img, [0, 0]) 
 
@@ -62,9 +90,9 @@ def main():
             sum_mv[0] -= 5
         if key_lst[pg.K_RIGHT]:
             sum_mv[0] += 5
-        kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):
-            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])   
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) 
+        kk_rct.move_ip(sum_mv)  
         screen.blit(kk_img, kk_rct)
         # 練習問題2:爆弾の移動と表示
         bb_rct.move_ip(vx, vy) 
@@ -75,7 +103,6 @@ def main():
         if not tate:
             vy *= -1 
         screen.blit(bb_img, bb_rct)
-
         pg.display.update()
         tmr += 1
         clock.tick(50)
