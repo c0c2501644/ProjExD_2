@@ -90,9 +90,9 @@ def main():
             sum_mv[0] -= 5
         if key_lst[pg.K_RIGHT]:
             sum_mv[0] += 5
+        kk_rct.move_ip(sum_mv) # 先に移動させる
         if check_bound(kk_rct) != (True, True):
-            kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) 
-        kk_rct.move_ip(sum_mv)  
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  
         screen.blit(kk_img, kk_rct)
         # 練習問題2:爆弾の移動と表示
         bb_rct.move_ip(vx, vy) 
