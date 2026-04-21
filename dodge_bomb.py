@@ -61,7 +61,7 @@ def init_bb_imgs():
     """
     bb_imgs = []
     bb_accs = [a for a in range(1, 11)] 
-    for r in range(1, 11): # 拡大率1〜10
+    for r in range(1, 11): 
         bb_img = pg.Surface((20 * r, 20 * r))
         bb_img.set_colorkey((0, 0, 0))
         pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
@@ -93,7 +93,7 @@ def main():
             
         #追加機能1:衝突判定とゲームオーバー処理
         if kk_rct.colliderect(bb_rct):
-            game_over(screen)
+            
             return
             
         screen.blit(bg_img, [0, 0]) 
@@ -114,7 +114,7 @@ def main():
         #追加機能2:時間経過に応じた爆弾の拡大と加速
         idx = min(tmr // 500, 9) 
         bb_img = bb_imgs[idx]
-        bb_rct.width, bb_rct.height = bb_img.get_width(), bb_img.get_height() # Rectサイズ更新
+        bb_rct.width, bb_rct.height = bb_img.get_width(), bb_img.get_height() 
         
         avx = vx * bb_accs[idx] 
         avy = vy * bb_accs[idx]
