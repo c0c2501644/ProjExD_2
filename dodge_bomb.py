@@ -58,6 +58,8 @@ def game_over(screen):
 def init_bb_imgs():
     """
     追加機能2
+    サイズが異なる爆弾の画像リストと、加速度リストを返す関数（追加機能2）
+    戻り値：(爆弾画像のリスト, 加速度のリスト)
     """
     bb_imgs = []
     bb_accs = [a for a in range(1, 11)] 
